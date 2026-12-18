@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="taxGlow1" cx="30%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#8B7CFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="taxGlow2" cx="76%" cy="38%" r="48%">
+      <stop offset="0%" stop-color="#48D6E8" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid3" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#263650" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="#0A1224"/>
+  <rect width="800" height="450" fill="url(#grid3)"/>
+  <rect width="800" height="450" fill="url(#taxGlow1)"/>
+  <rect width="800" height="450" fill="url(#taxGlow2)"/>
+
+  <!-- Stacked 440-page PDF Layers -->
+  <g transform="translate(88, 92)">
+    <rect x="28" y="34" width="166" height="222" rx="12" fill="#0E1729" stroke="#263650" stroke-width="1.2"/>
+    <rect x="14" y="17" width="166" height="222" rx="12" fill="#121E36" stroke="#354B6E" stroke-width="1.2"/>
+    <rect x="0" y="0" width="166" height="222" rx="12" fill="#15223A" stroke="#48D6E8" stroke-opacity="0.55" stroke-width="1.6"/>
+    <text x="18" y="30" fill="#48D6E8" font-family="JetBrains Mono, monospace" font-size="10.5">440 PAGES</text>
+    <rect x="18" y="48" width="130" height="6" rx="3" fill="#263650"/>
+    <rect x="18" y="62" width="102" height="6" rx="3" fill="#263650"/>
+    <!-- Borderless table outline -->
+    <rect x="18" y="86" width="130" height="94" rx="6" fill="#080D1B" fill-opacity="0.55" stroke="#8B7CFF" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+    <line x1="18" y1="110" x2="148" y2="110" stroke="#8B7CFF" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+    <line x1="18" y1="134" x2="148" y2="134" stroke="#48D6E8" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+    <line x1="18" y1="158" x2="148" y2="158" stroke="#48D6E8" stroke-opacity="0.35" stroke-dasharray="3 3"/>
+    <line x1="68" y1="86" x2="68" y2="180" stroke="#8B7CFF" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+    <line x1="108" y1="86" x2="108" y2="180" stroke="#8B7CFF" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+    <text x="18" y="204" fill="#B7F36B" font-family="JetBrains Mono, monospace" font-size="9">ZERO API COST</text>
+  </g>
+
+  <!-- Extracted Clean Grid -->
+  <g transform="translate(342, 134)">
+    <rect width="166" height="176" rx="14" fill="#101A2D" stroke="#8B7CFF" stroke-opacity="0.6" stroke-width="1.5"/>
+    <text x="16" y="28" fill="#8B7CFF" font-family="JetBrains Mono, monospace" font-size="10">DOCLING+CAMELOT</text>
+    <rect x="16" y="48" width="134" height="22" rx="4" fill="#48D6E8" fill-opacity="0.2"/>
+    <rect x="16" y="78" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="62" y="78" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="108" y="78" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="16" y="106" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="62" y="106" width="42" height="20" rx="3" fill="#8B7CFF" fill-opacity="0.22"/>
+    <rect x="108" y="106" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="16" y="134" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="62" y="134" width="42" height="20" rx="3" fill="#192946"/>
+    <rect x="108" y="134" width="42" height="20" rx="3" fill="#B7F36B" fill-opacity="0.22"/>
+  </g>
+
+  <!-- Vector Pinecone Hexagon Nodes -->
+  <g transform="translate(572, 118)">
+    <rect width="154" height="214" rx="14" fill="#15223A" fill-opacity="0.9" stroke="#48D6E8" stroke-opacity="0.45" stroke-width="1.5"/>
+    <text x="77" y="28" text-anchor="middle" fill="#48D6E8" font-family="JetBrains Mono, monospace" font-size="10.5">PINECONE</text>
+    <polygon points="77,58 110,77 110,115 77,134 44,115 44,77" fill="#48D6E8" fill-opacity="0.14" stroke="#48D6E8" stroke-width="1.5"/>
+    <polygon points="77,74 96,85 96,107 77,118 58,107 58,85" fill="#8B7CFF" fill-opacity="0.25" stroke="#8B7CFF" stroke-width="1.3"/>
+    <circle cx="77" cy="96" r="6" fill="#B7F36B"/>
+    <rect x="26" y="156" width="102" height="10" rx="5" fill="#263650"/>
+    <rect x="26" y="176" width="76" height="10" rx="5" fill="#48D6E8" fill-opacity="0.35"/>
+  </g>
+
+  <!-- Bridges -->
+  <path d="M 284 222 L 342 222" stroke="#48D6E8" stroke-width="2.2"/>
+  <path d="M 508 222 L 572 222" stroke="#8B7CFF" stroke-width="2.2"/>
+  <circle cx="313" cy="222" r="4" fill="#48D6E8"/>
+  <circle cx="540" cy="222" r="4" fill="#8B7CFF"/>
+</svg>

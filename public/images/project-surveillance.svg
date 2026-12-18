@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="survGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#8B7CFF" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#48D6E8" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid5" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#263650" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="#0A1224"/>
+  <rect width="800" height="450" fill="url(#grid5)"/>
+  <rect width="800" height="450" fill="url(#survGlow)"/>
+
+  <!-- Camera Viewport Frame -->
+  <g transform="translate(64, 52)">
+    <rect width="672" height="346" rx="18" fill="#0E1729" fill-opacity="0.82" stroke="#263650" stroke-width="1.5"/>
+
+    <!-- Corner Reticles -->
+    <path d="M 22 52 V 22 H 52" stroke="#48D6E8" stroke-width="2.2"/>
+    <path d="M 650 52 V 22 H 620" stroke="#48D6E8" stroke-width="2.2"/>
+    <path d="M 22 294 V 324 H 52" stroke="#48D6E8" stroke-width="2.2"/>
+    <path d="M 650 294 V 324 H 620" stroke="#48D6E8" stroke-width="2.2"/>
+
+    <!-- Counting Line -->
+    <line x1="60" y1="204" x2="612" y2="204" stroke="#B7F36B" stroke-width="1.8" stroke-dasharray="8 6" stroke-opacity="0.7"/>
+    <text x="68" y="194" fill="#B7F36B" font-family="JetBrains Mono, monospace" font-size="10">VIRTUAL COUNT LINE</text>
+
+    <!-- Motion Trajectories -->
+    <path d="M 140 284 C 175 240, 185 180, 214 134" stroke="#48D6E8" stroke-width="2.2" stroke-opacity="0.75" stroke-dasharray="5 4"/>
+    <path d="M 358 290 C 340 240, 392 175, 424 128" stroke="#8B7CFF" stroke-width="2.2" stroke-opacity="0.8" stroke-dasharray="5 4"/>
+    <path d="M 556 276 C 530 226, 540 176, 520 132" stroke="#B7F36B" stroke-width="2.2" stroke-opacity="0.75" stroke-dasharray="5 4"/>
+
+    <!-- Tracked Entity 1 -->
+    <rect x="176" y="92" width="76" height="86" rx="10" fill="#48D6E8" fill-opacity="0.1" stroke="#48D6E8" stroke-width="1.8"/>
+    <rect x="176" y="70" width="54" height="18" rx="4" fill="#48D6E8"/>
+    <text x="203" y="83" text-anchor="middle" fill="#080D1B" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">ID:01</text>
+    <circle cx="214" cy="135" r="7" fill="#48D6E8"/>
+
+    <!-- Tracked Entity 2 -->
+    <rect x="386" y="84" width="76" height="90" rx="10" fill="#8B7CFF" fill-opacity="0.12" stroke="#8B7CFF" stroke-width="1.8"/>
+    <rect x="386" y="62" width="54" height="18" rx="4" fill="#8B7CFF"/>
+    <text x="413" y="75" text-anchor="middle" fill="#F4F7FB" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">ID:02</text>
+    <circle cx="424" cy="129" r="7" fill="#8B7CFF"/>
+
+    <!-- Tracked Entity 3 -->
+    <rect x="484" y="88" width="76" height="88" rx="10" fill="#B7F36B" fill-opacity="0.1" stroke="#B7F36B" stroke-width="1.8"/>
+    <rect x="484" y="66" width="54" height="18" rx="4" fill="#B7F36B"/>
+    <text x="511" y="79" text-anchor="middle" fill="#080D1B" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">ID:03</text>
+    <circle cx="522" cy="132" r="7" fill="#B7F36B"/>
+
+    <!-- FAISS Similarity Arcs -->
+    <path d="M 214 135 Q 319 42 424 129" stroke="#48D6E8" stroke-opacity="0.38" stroke-width="1.2" fill="none"/>
+    <path d="M 424 129 Q 473 72 522 132" stroke="#8B7CFF" stroke-opacity="0.38" stroke-width="1.2" fill="none"/>
+
+    <!-- Bottom HUD Strip -->
+    <rect x="34" y="294" width="604" height="32" rx="8" fill="#15223A" fill-opacity="0.9" stroke="#263650"/>
+    <circle cx="54" cy="310" r="4" fill="#B7F36B"/>
+    <text x="68" y="314" fill="#F4F7FB" font-family="JetBrains Mono, monospace" font-size="10">OPENCV + BOT-SORT</text>
+    <text x="622" y="314" text-anchor="end" fill="#48D6E8" font-family="JetBrains Mono, monospace" font-size="10">FAISS RE-ID ACTIVE</text>
+  </g>
+</svg>
