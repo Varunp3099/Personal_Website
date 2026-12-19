@@ -55,6 +55,10 @@ export interface SiteContent {
   journeyHeading: string;
   journeySubtext: string;
 
+  achievementsLabel: string;
+  achievementsHeading: string;
+  achievementsSubtext: string;
+
   contactLabel: string;
   contactHeading: string;
   contactSubtext: string;
@@ -112,21 +116,38 @@ export interface ApproachStage {
   description: string;
 }
 
-export type JourneyCategory =
-  | 'Education'
-  | 'Experience'
-  | 'Publication'
-  | 'Hackathon'
-  | 'Certification'
-  | 'Award';
+export type JourneyCategory = 'Education' | 'Experience';
 
 export interface JourneyEntry {
   id: string;
   date: string;
+  dateTime?: string;
+  endDate?: string;
+  isOngoing?: boolean;
   title: string;
   organization: string;
   category: JourneyCategory;
   description: string;
+  tags: string[];
+}
+
+export type AchievementCategory =
+  | 'Publication'
+  | 'Award'
+  | 'Certification'
+  | 'Hackathon'
+  | 'Open Source';
+
+export interface AchievementEntry {
+  id: string;
+  category: AchievementCategory;
+  title: string;
+  issuer: string;
+  date: string;
+  description: string;
+  link?: string;
+  linkLabel?: string;
+  badge?: string;
   tags: string[];
 }
 
@@ -146,6 +167,7 @@ export interface PortfolioData {
   skillCategories: SkillCategory[];
   approachStages: ApproachStage[];
   journeyEntries: JourneyEntry[];
+  achievements: AchievementEntry[];
   messages: ContactMessage[];
   lastUpdated: string;
 }

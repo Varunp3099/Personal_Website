@@ -70,6 +70,10 @@ class SiteContentRow(Base):
     journey_heading: Mapped[str] = mapped_column(Text, nullable=False)
     journey_subtext: Mapped[str] = mapped_column(Text, nullable=False)
 
+    achievements_label: Mapped[str] = mapped_column(String(255), nullable=False, default="")
+    achievements_heading: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    achievements_subtext: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
     contact_label: Mapped[str] = mapped_column(String(255), nullable=False)
     contact_heading: Mapped[str] = mapped_column(Text, nullable=False)
     contact_subtext: Mapped[str] = mapped_column(Text, nullable=False)
@@ -128,10 +132,29 @@ class JourneyEntryRow(Base):
     id: Mapped[str] = mapped_column(String(128), primary_key=True)
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     date: Mapped[str] = mapped_column(String(120), nullable=False)
+    date_time: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    end_date: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    is_ongoing: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     organization: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str] = mapped_column(String(64), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
+    tags: Mapped[list[str]] = mapped_column(JSON_TYPE, nullable=False, default=list)
+
+
+class AchievementEntryRow(Base):
+    __tablename__ = "achievements"
+
+    id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    category: Mapped[str] = mapped_column(String(64), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    issuer: Mapped[str] = mapped_column(String(255), nullable=False)
+    date: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    link: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    link_label: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    badge: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     tags: Mapped[list[str]] = mapped_column(JSON_TYPE, nullable=False, default=list)
 
 

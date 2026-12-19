@@ -1,4 +1,5 @@
 import { ContactMessage, PortfolioData } from '../types/portfolio';
+import { isEducationOrExperience } from '../utils/journey';
 
 export const PORTFOLIO_STORAGE_KEY = 'varun_portfolio_cms_v1';
 export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(
@@ -9,6 +10,21 @@ export const PUBLIC_SITE_URL =
   import.meta.env.VITE_PUBLIC_SITE_URL || 'http://localhost:5173';
 
 function mergeWithFallback(parsed: Partial<PortfolioData>, fallback: PortfolioData): PortfolioData {
+  const fallbackJourneyById = new Map(fallback.journeyEntries.map((entry) => [entry.id, entry]));
+  const journeyEntries = Array.isArray(parsed.journeyEntries)
+    ? parsed.journeyEntries
+        .filter((entry) => isEducationOrExperience(entry.category))
+        .map((entry) => {
+          const seedMatch = fallbackJourneyById.get(entry.id);
+          return {
+            ...entry,
+            dateTime: entry.dateTime || seedMatch?.dateTime || '',
+            endDate: entry.endDate ?? seedMatch?.endDate ?? '',
+            isOngoing: entry.isOngoing ?? seedMatch?.isOngoing ?? false,
+          };
+        })
+    : fallback.journeyEntries;
+
   return {
     siteContent: {
       ...fallback.siteContent,
@@ -21,9 +37,10 @@ function mergeWithFallback(parsed: Partial<PortfolioData>, fallback: PortfolioDa
     approachStages: Array.isArray(parsed.approachStages)
       ? parsed.approachStages
       : fallback.approachStages,
-    journeyEntries: Array.isArray(parsed.journeyEntries)
-      ? parsed.journeyEntries
-      : fallback.journeyEntries,
+    journeyEntries,
+    achievements: Array.isArray(parsed.achievements)
+      ? parsed.achievements
+      : fallback.achievements,
     messages: Array.isArray(parsed.messages) ? parsed.messages : fallback.messages,
     lastUpdated: parsed.lastUpdated ?? new Date().toISOString(),
   };
@@ -143,6 +160,9 @@ export const portfolioStorage = {
       journeyEntries: Array.isArray(parsed.journeyEntries)
         ? parsed.journeyEntries
         : fallback.journeyEntries,
+      achievements: Array.isArray(parsed.achievements)
+        ? parsed.achievements
+        : fallback.achievements,
       messages: Array.isArray(parsed.messages) ? parsed.messages : [],
       lastUpdated: new Date().toISOString(),
     };

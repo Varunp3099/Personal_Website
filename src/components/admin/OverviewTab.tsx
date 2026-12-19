@@ -20,6 +20,7 @@ export type AdminTabId =
   | 'projects'
   | 'skills'
   | 'journey'
+  | 'achievements'
   | 'messages';
 
 interface OverviewTabProps {

@@ -8,6 +8,7 @@ import React, {
   useState,
 } from 'react';
 import {
+  AchievementEntry,
   ApproachStage,
   ContactMessage,
   JourneyEntry,
@@ -19,6 +20,7 @@ import {
 import { SEED_PORTFOLIO_DATA } from '../data/seedData';
 import { PORTFOLIO_STORAGE_KEY, portfolioStorage } from '../data/storage';
 import { getStorageUsageKB } from '../utils/image';
+import { sortJourneyEntries } from '../utils/journey';
 
 interface SaveResult {
   ok: boolean;
@@ -54,6 +56,11 @@ interface PortfolioContextValue {
   addJourneyEntry: (entry: Omit<JourneyEntry, 'id'>) => SaveResult;
   updateJourneyEntry: (id: string, patch: Partial<JourneyEntry>) => SaveResult;
   deleteJourneyEntry: (id: string) => SaveResult;
+
+  // Achievements CRUD
+  addAchievement: (entry: Omit<AchievementEntry, 'id'>) => SaveResult;
+  updateAchievement: (id: string, patch: Partial<AchievementEntry>) => SaveResult;
+  deleteAchievement: (id: string) => SaveResult;
 
   // Messages Inbox
   submitContactMessage: (payload: {
@@ -364,7 +371,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     (entry: Omit<JourneyEntry, 'id'>) =>
       persist((prev) => ({
         ...prev,
-        journeyEntries: [{ ...entry, id: generateId('journey') }, ...prev.journeyEntries],
+        journeyEntries: sortJourneyEntries([
+          { ...entry, id: generateId('journey') },
+          ...prev.journeyEntries,
+        ]),
       })),
     [persist]
   );
@@ -373,7 +383,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     (id: string, patch: Partial<JourneyEntry>) =>
       persist((prev) => ({
         ...prev,
-        journeyEntries: prev.journeyEntries.map((e) => (e.id === id ? { ...e, ...patch } : e)),
+        journeyEntries: sortJourneyEntries(
+          prev.journeyEntries.map((e) => (e.id === id ? { ...e, ...patch } : e))
+        ),
       })),
     [persist]
   );
@@ -383,6 +395,34 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       persist((prev) => ({
         ...prev,
         journeyEntries: prev.journeyEntries.filter((e) => e.id !== id),
+      })),
+    [persist]
+  );
+
+  // Achievements
+  const addAchievement = useCallback(
+    (entry: Omit<AchievementEntry, 'id'>) =>
+      persist((prev) => ({
+        ...prev,
+        achievements: [{ ...entry, id: generateId('ach') }, ...prev.achievements],
+      })),
+    [persist]
+  );
+
+  const updateAchievement = useCallback(
+    (id: string, patch: Partial<AchievementEntry>) =>
+      persist((prev) => ({
+        ...prev,
+        achievements: prev.achievements.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+      })),
+    [persist]
+  );
+
+  const deleteAchievement = useCallback(
+    (id: string) =>
+      persist((prev) => ({
+        ...prev,
+        achievements: prev.achievements.filter((a) => a.id !== id),
       })),
     [persist]
   );
@@ -533,6 +573,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       addJourneyEntry,
       updateJourneyEntry,
       deleteJourneyEntry,
+      addAchievement,
+      updateAchievement,
+      deleteAchievement,
       submitContactMessage,
       toggleMessageRead,
       setMessageRead,
@@ -563,6 +606,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       addJourneyEntry,
       updateJourneyEntry,
       deleteJourneyEntry,
+      addAchievement,
+      updateAchievement,
+      deleteAchievement,
       submitContactMessage,
       toggleMessageRead,
       setMessageRead,

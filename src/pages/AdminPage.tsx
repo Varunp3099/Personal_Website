@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
+  Award,
   ExternalLink,
   FileEdit,
   FolderKanban,
@@ -22,6 +23,7 @@ import { SiteContentTab } from '../components/admin/SiteContentTab';
 import { ProjectsTab } from '../components/admin/ProjectsTab';
 import { SkillsTab } from '../components/admin/SkillsTab';
 import { JourneyTab } from '../components/admin/JourneyTab';
+import { AchievementsTab } from '../components/admin/AchievementsTab';
 import { MessagesTab } from '../components/admin/MessagesTab';
 
 const SESSION_UNLOCK_KEY = 'varun_admin_cms_unlocked_v1';
@@ -32,6 +34,7 @@ const SIDEBAR_ITEMS: { id: AdminTabId; label: string; icon: React.ReactNode }[] 
   { id: 'projects', label: 'Projects', icon: <FolderKanban className="h-4 w-4" /> },
   { id: 'skills', label: 'Skills', icon: <Layers className="h-4 w-4" /> },
   { id: 'journey', label: 'Journey', icon: <Milestone className="h-4 w-4" /> },
+  { id: 'achievements', label: 'Recognition', icon: <Award className="h-4 w-4" /> },
   { id: 'messages', label: 'Messages', icon: <Mail className="h-4 w-4" /> },
 ];
 
@@ -283,6 +286,7 @@ export const AdminPage: React.FC = () => {
               )}
               {activeTab === 'skills' && <SkillsTab />}
               {activeTab === 'journey' && <JourneyTab />}
+              {activeTab === 'achievements' && <AchievementsTab />}
               {activeTab === 'messages' && <MessagesTab />}
             </motion.div>
           </AnimatePresence>

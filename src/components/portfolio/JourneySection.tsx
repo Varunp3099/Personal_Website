@@ -1,15 +1,19 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Award,
-  BookMarked,
+  ArrowUpDown,
   Briefcase,
-  Code2,
+  Calendar,
   GraduationCap,
-  Trophy,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { JourneyCategory } from '../../types/portfolio';
+import {
+  formatJourneyDateRange,
+  isEducationOrExperience,
+  JourneySortOrder,
+  sortJourneyEntries,
+} from '../../utils/journey';
 
 const CATEGORY_META: Record<
   JourneyCategory,
@@ -25,50 +29,51 @@ const CATEGORY_META: Record<
     badgeClass: 'border-lime-signal/35 bg-lime-signal/10 text-lime-signal',
     dotClass: 'bg-lime-signal shadow-[0_0_10px_#B7F36B]',
   },
-  Publication: {
-    icon: <BookMarked className="h-4 w-4" />,
-    badgeClass: 'border-violet-neural/40 bg-violet-neural/15 text-violet-neural',
-    dotClass: 'bg-violet-neural shadow-[0_0_10px_#8B7CFF]',
-  },
-  Hackathon: {
-    icon: <Trophy className="h-4 w-4" />,
-    badgeClass: 'border-cyan-electric/35 bg-cyan-electric/10 text-cyan-electric',
-    dotClass: 'bg-cyan-electric shadow-[0_0_10px_#48D6E8]',
-  },
-  Certification: {
-    icon: <Code2 className="h-4 w-4" />,
-    badgeClass: 'border-violet-neural/40 bg-violet-neural/15 text-violet-neural',
-    dotClass: 'bg-violet-neural shadow-[0_0_10px_#8B7CFF]',
-  },
-  Award: {
-    icon: <Award className="h-4 w-4" />,
-    badgeClass: 'border-lime-signal/35 bg-lime-signal/10 text-lime-signal',
-    dotClass: 'bg-lime-signal shadow-[0_0_10px_#B7F36B]',
-  },
 };
 
 export const JourneySection: React.FC = () => {
   const { data } = usePortfolio();
   const { siteContent, journeyEntries } = data;
+  const [sortOrder, setSortOrder] = useState<JourneySortOrder>('desc');
+
+  const sortedEntries = useMemo(
+    () =>
+      sortJourneyEntries(
+        journeyEntries.filter((entry) => isEducationOrExperience(entry.category)),
+        sortOrder
+      ),
+    [journeyEntries, sortOrder]
+  );
 
   return (
     <section id="journey" className="relative border-t border-line-subtle/60 bg-deep/45 py-24 lg:py-28">
       <div className="section-container">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl"
-        >
-          <p className="tech-label">{siteContent.journeyLabel}</p>
-          <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-ink-primary sm:text-4xl">
-            {siteContent.journeyHeading}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-ink-secondary">
-            {siteContent.journeySubtext}
-          </p>
-        </motion.div>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-2xl"
+          >
+            <p className="tech-label">{siteContent.journeyLabel}</p>
+            <h2 className="mt-3 font-heading text-3xl font-bold leading-tight tracking-tight text-ink-primary sm:text-4xl">
+              {siteContent.journeyHeading}
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-ink-secondary">
+              {siteContent.journeySubtext}
+            </p>
+          </motion.div>
+
+          <button
+            type="button"
+            onClick={() => setSortOrder((prev) => (prev === 'desc' ? 'asc' : 'desc'))}
+            className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-line-subtle bg-elevated/80 px-4 py-2 font-mono text-xs text-ink-secondary transition-colors hover:border-cyan-electric/50 hover:text-cyan-electric sm:self-auto"
+          >
+            <ArrowUpDown className="h-3.5 w-3.5 text-cyan-electric" />
+            {sortOrder === 'desc' ? 'Newest first' : 'Oldest first'}
+          </button>
+        </div>
 
         <div className="relative mt-12 pl-6 sm:pl-9">
           {/* Vertical Spine */}
@@ -78,8 +83,9 @@ export const JourneySection: React.FC = () => {
           />
 
           <div className="space-y-6">
-            {journeyEntries.map((entry, idx) => {
+            {sortedEntries.map((entry, idx) => {
               const meta = CATEGORY_META[entry.category] ?? CATEGORY_META.Education;
+              const formattedDate = formatJourneyDateRange(entry);
 
               return (
                 <motion.div
@@ -103,7 +109,15 @@ export const JourneySection: React.FC = () => {
                         {meta.icon}
                         {entry.category}
                       </span>
-                      <span className="font-mono text-xs text-ink-muted">{entry.date}</span>
+                      <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
+                        {entry.date && <span>{entry.date}</span>}
+                        {formattedDate && (
+                          <span className="inline-flex items-center gap-1.5 text-ink-secondary">
+                            <Calendar className="h-3.5 w-3.5 text-cyan-electric/80" />
+                            {formattedDate}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <h3 className="mt-4 font-heading text-xl font-semibold text-ink-primary">

@@ -84,11 +84,16 @@ export const SEED_PORTFOLIO_DATA: PortfolioData = {
       'A disciplined five-stage engineering pipeline designed to minimize hallucinations, preserve data structure, and iterate on real feedback.',
 
     journeyLabel: '05 / MY JOURNEY',
-    journeyHeading: 'Education, Experience, Research & Community.',
+    journeyHeading: 'Education & Experience.',
     journeySubtext:
-      'Key academic, engineering, publication, and open-source milestones shaping my work in AI & Data Science.',
+      'Academic foundation and applied AI engineering experience shaping my work in AI & Data Science.',
 
-    contactLabel: "06 / LET'S BUILD SOMETHING INTELLIGENT",
+    achievementsLabel: '06 / RECOGNITION & CONTRIBUTIONS',
+    achievementsHeading: 'Publications, Awards, Certifications, Hackathons & Open Source.',
+    achievementsSubtext:
+      'Research publications, competitive hackathon milestones, verified certifications, honors, and open-source contributions.',
+
+    contactLabel: "07 / LET'S BUILD SOMETHING INTELLIGENT",
     contactHeading: 'Have an AI engineering challenge or opportunity?',
     contactSubtext:
       'Open to internships, full-time AI/ML & Data Science roles, research collaborations, and applied engineering projects.',
@@ -366,6 +371,9 @@ export const SEED_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'journey-edu',
       date: 'Ongoing',
+      dateTime: '2024-08-01',
+      endDate: '',
+      isOngoing: true,
       title: 'B.Tech in Artificial Intelligence & Data Science',
       organization: 'Vishwakarma University, Pune',
       category: 'Education',
@@ -376,6 +384,9 @@ export const SEED_PORTFOLIO_DATA: PortfolioData = {
     {
       id: 'journey-intern',
       date: 'Internship',
+      dateTime: '2026-01-15',
+      endDate: '2026-04-15',
+      isOngoing: false,
       title: 'AI Engineer Intern',
       organization: 'Krios Info Solutions Pvt. Ltd.',
       category: 'Experience',
@@ -383,45 +394,73 @@ export const SEED_PORTFOLIO_DATA: PortfolioData = {
         'Applied AI engineering internship focused on building intelligent document processing, RAG pipelines, and backend-integrated ML workflows.',
       tags: ['Applied AI', 'Document AI', 'Backend Integration'],
     },
+  ],
+
+  achievements: [
     {
-      id: 'journey-pub',
-      date: 'Research Publication',
-      title: 'Sugarcane Leaf Disease Recognition (CNN & Vision Transformers)',
-      organization: 'Tanz Research Journal',
+      id: 'ach-pub-1',
       category: 'Publication',
-      description:
-        'Published research comparing Convolutional Neural Networks and Vision Transformers for automated sugarcane leaf disease recognition.',
-      tags: ['CNN', 'Vision Transformers', 'Computer Vision', 'Research'],
-    },
-    {
-      id: 'journey-tenzorx',
+      title: 'Structure-Aware RAG for Multi-Hundred-Page Regulatory Documents',
+      issuer: 'Research Preprint / Conference Track',
       date: '2026',
-      title: 'TenzorX National AI Hackathon (TenzorX 2026)',
-      organization: 'National AI Hackathon',
-      category: 'Hackathon',
+      badge: 'Research Paper',
       description:
-        'Participated in the TenzorX 2026 national AI hackathon, rapidly prototyping and stress-testing applied AI solutions.',
-      tags: ['Hackathon', 'Rapid Prototyping', 'Applied AI'],
+        'Explores layout-preserving PDF chunking, Table Transformer alignment, and citation-grounded retrieval to reduce hallucinations on dense compliance documents.',
+      link: '',
+      linkLabel: 'Read Paper',
+      tags: ['RAG', 'Document AI', 'Table Transformer'],
     },
     {
-      id: 'journey-gsoc',
-      date: '2026',
-      title: 'Google Summer of Code (GSoC 2026) Contributor Registration',
-      organization: 'Google Summer of Code',
-      category: 'Certification',
-      description:
-        'Registered contributor engaging with open-source engineering workflows and community-driven software development.',
-      tags: ['Open Source', 'GSoC 2026', 'Community'],
-    },
-    {
-      id: 'journey-copado',
-      date: 'Community',
-      title: 'COPADO Pune Community Event',
-      organization: 'COPADO Pune Community',
+      id: 'ach-award-1',
       category: 'Award',
+      title: 'Academic Excellence & Applied AI Project Recognition',
+      issuer: 'Vishwakarma University, Pune',
+      date: '2025',
+      badge: 'Merit Honor',
       description:
-        'Engaged with developers, architects, and DevOps/AI practitioners at the COPADO Pune community gathering.',
-      tags: ['Community', 'Networking', 'Pune Tech'],
+        'Recognized for engineering practical end-to-end AI prototypes combining structured document parsing, vector search, and guarded backend APIs.',
+      link: '',
+      linkLabel: 'View Details',
+      tags: ['Applied AI', 'Academic Honor'],
+    },
+    {
+      id: 'ach-cert-1',
+      category: 'Certification',
+      title: 'Deep Learning & Generative AI Specialization',
+      issuer: 'Verified Technical Credential',
+      date: '2025',
+      badge: 'Verified',
+      description:
+        'Completed hands-on coursework covering neural network architectures, transformer attention, prompt engineering, and production LLM evaluation.',
+      link: '',
+      linkLabel: 'Verify Credential',
+      tags: ['Deep Learning', 'LLMs', 'PyTorch'],
+    },
+    {
+      id: 'ach-hack-1',
+      category: 'Hackathon',
+      title: 'National AI & FinTech Hackathon Finalist',
+      issuer: 'National Hackathon',
+      date: '2025',
+      badge: 'Finalist',
+      description:
+        'Built a rapid prototype for automated tax and invoice document intelligence with OCR extraction, schema validation, and conversational Q&A.',
+      link: '',
+      linkLabel: 'View Project',
+      tags: ['Hackathon', 'OCR', 'FastAPI'],
+    },
+    {
+      id: 'ach-oss-1',
+      category: 'Open Source',
+      title: 'Open-Source AI & Document Tooling Contributions',
+      issuer: 'GitHub · GSoC 2026 Preparation',
+      date: '2026',
+      badge: 'Contributor',
+      description:
+        'Contributing bug fixes, schema validators, and documentation improvements across Python-based document parsing and LLM orchestration ecosystems.',
+      link: 'https://github.com',
+      linkLabel: 'View GitHub',
+      tags: ['Open Source', 'Python', 'GSoC 2026'],
     },
   ],
 

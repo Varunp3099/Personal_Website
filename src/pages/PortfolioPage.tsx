@@ -6,6 +6,7 @@ import { SkillsSection } from '../components/portfolio/SkillsSection';
 import { ProjectsSection } from '../components/portfolio/ProjectsSection';
 import { ApproachSection } from '../components/portfolio/ApproachSection';
 import { JourneySection } from '../components/portfolio/JourneySection';
+import { AchievementsSection } from '../components/portfolio/AchievementsSection';
 import { ContactSection } from '../components/portfolio/ContactSection';
 import { Footer } from '../components/portfolio/Footer';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -27,6 +28,7 @@ export const PortfolioPage: React.FC = () => {
         <ProjectsSection />
         <ApproachSection />
         <JourneySection />
+        <AchievementsSection />
         <ContactSection />
       </main>
       <Footer />

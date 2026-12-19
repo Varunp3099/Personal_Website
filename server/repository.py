@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from server.models import (
+    AchievementEntryRow,
     ApproachStageRow,
     ContactMessageRow,
     JourneyEntryRow,
@@ -61,6 +62,9 @@ def _site_content_to_dict(row: SiteContentRow) -> dict[str, Any]:
         "journeyLabel": row.journey_label,
         "journeyHeading": row.journey_heading,
         "journeySubtext": row.journey_subtext,
+        "achievementsLabel": row.achievements_label,
+        "achievementsHeading": row.achievements_heading,
+        "achievementsSubtext": row.achievements_subtext,
         "contactLabel": row.contact_label,
         "contactHeading": row.contact_heading,
         "contactSubtext": row.contact_subtext,
@@ -114,6 +118,9 @@ def _dict_to_site_content_row(sc: dict[str, Any]) -> SiteContentRow:
         journey_label=sc.get("journeyLabel", ""),
         journey_heading=sc.get("journeyHeading", ""),
         journey_subtext=sc.get("journeySubtext", ""),
+        achievements_label=sc.get("achievementsLabel", ""),
+        achievements_heading=sc.get("achievementsHeading", ""),
+        achievements_subtext=sc.get("achievementsSubtext", ""),
         contact_label=sc.get("contactLabel", ""),
         contact_heading=sc.get("contactHeading", ""),
         contact_subtext=sc.get("contactSubtext", ""),
@@ -136,6 +143,9 @@ def load_portfolio(db: Session) -> dict[str, Any] | None:
     skills = db.scalars(select(SkillCategoryRow).order_by(SkillCategoryRow.position)).all()
     stages = db.scalars(select(ApproachStageRow).order_by(ApproachStageRow.position)).all()
     journey = db.scalars(select(JourneyEntryRow).order_by(JourneyEntryRow.position)).all()
+    achievements = db.scalars(
+        select(AchievementEntryRow).order_by(AchievementEntryRow.position)
+    ).all()
     messages = db.scalars(select(ContactMessageRow).order_by(ContactMessageRow.position)).all()
 
     return {
@@ -181,6 +191,9 @@ def load_portfolio(db: Session) -> dict[str, Any] | None:
             {
                 "id": j.id,
                 "date": j.date,
+                "dateTime": j.date_time,
+                "endDate": j.end_date,
+                "isOngoing": j.is_ongoing,
                 "title": j.title,
                 "organization": j.organization,
                 "category": j.category,
@@ -188,6 +201,21 @@ def load_portfolio(db: Session) -> dict[str, Any] | None:
                 "tags": list(j.tags or []),
             }
             for j in journey
+        ],
+        "achievements": [
+            {
+                "id": a.id,
+                "category": a.category,
+                "title": a.title,
+                "issuer": a.issuer,
+                "date": a.date,
+                "description": a.description,
+                "link": a.link,
+                "linkLabel": a.link_label,
+                "badge": a.badge,
+                "tags": list(a.tags or []),
+            }
+            for a in achievements
         ],
         "messages": [
             {
@@ -214,6 +242,7 @@ def save_portfolio(db: Session, payload: dict[str, Any]) -> dict[str, Any]:
     db.execute(delete(SkillCategoryRow))
     db.execute(delete(ApproachStageRow))
     db.execute(delete(JourneyEntryRow))
+    db.execute(delete(AchievementEntryRow))
     db.execute(delete(ContactMessageRow))
 
     db.add(PortfolioMetaRow(id=1, last_updated=now))
@@ -267,11 +296,31 @@ def save_portfolio(db: Session, payload: dict[str, Any]) -> dict[str, Any]:
                 id=j["id"],
                 position=idx,
                 date=j.get("date", ""),
+                date_time=j.get("dateTime", ""),
+                end_date=j.get("endDate", ""),
+                is_ongoing=bool(j.get("isOngoing", False)),
                 title=j.get("title", ""),
                 organization=j.get("organization", ""),
                 category=j.get("category", "Education"),
                 description=j.get("description", ""),
                 tags=list(j.get("tags") or []),
+            )
+        )
+
+    for idx, ach in enumerate(payload.get("achievements", [])):
+        db.add(
+            AchievementEntryRow(
+                id=ach["id"],
+                position=idx,
+                category=ach.get("category", "Publication"),
+                title=ach.get("title", ""),
+                issuer=ach.get("issuer", ""),
+                date=ach.get("date", ""),
+                description=ach.get("description", ""),
+                link=ach.get("link", ""),
+                link_label=ach.get("linkLabel", ""),
+                badge=ach.get("badge", ""),
+                tags=list(ach.get("tags") or []),
             )
         )
 

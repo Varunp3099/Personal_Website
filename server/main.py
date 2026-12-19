@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from server.database import Base, SessionLocal, engine, get_db
@@ -37,6 +37,49 @@ ALLOWED_IMAGE_MIME_TYPES: dict[str, str] = {
 
 def _init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    inspector = inspect(engine)
+    if inspector.has_table("journey_entries"):
+        cols = {col["name"] for col in inspector.get_columns("journey_entries")}
+        with engine.begin() as conn:
+            if "date_time" not in cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE journey_entries ADD COLUMN date_time VARCHAR(64) NOT NULL DEFAULT ''"
+                    )
+                )
+            if "end_date" not in cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE journey_entries ADD COLUMN end_date VARCHAR(64) NOT NULL DEFAULT ''"
+                    )
+                )
+            if "is_ongoing" not in cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE journey_entries ADD COLUMN is_ongoing BOOLEAN NOT NULL DEFAULT FALSE"
+                    )
+                )
+    if inspector.has_table("site_content"):
+        sc_cols = {col["name"] for col in inspector.get_columns("site_content")}
+        with engine.begin() as conn:
+            if "achievements_label" not in sc_cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE site_content ADD COLUMN achievements_label VARCHAR(255) NOT NULL DEFAULT ''"
+                    )
+                )
+            if "achievements_heading" not in sc_cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE site_content ADD COLUMN achievements_heading TEXT NOT NULL DEFAULT ''"
+                    )
+                )
+            if "achievements_subtext" not in sc_cols:
+                conn.execute(
+                    text(
+                        "ALTER TABLE site_content ADD COLUMN achievements_subtext TEXT NOT NULL DEFAULT ''"
+                    )
+                )
     if LEGACY_JSON_FILE.exists():
         with SessionLocal() as db:
             if load_portfolio(db) is None:
