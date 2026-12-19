@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { ApproachStage, CapabilityPillar, SiteContent } from '../../types/portfolio';
-import { processImageFile, processResumeFile } from '../../utils/image';
+import { processResumeFile, uploadImageToFolder } from '../../utils/image';
 import { useToast } from '../shared/Toast';
 
 export const SiteContentTab: React.FC = () => {
@@ -64,15 +64,19 @@ export const SiteContentTab: React.FC = () => {
     if (!file) return;
     setUploadingPortrait(true);
     try {
-      const processed = await processImageFile(file, {
+      const uploaded = await uploadImageToFolder(file, {
+        category: 'profile',
+        name: 'portrait',
         maxWidth: 900,
         maxHeight: 1125,
         quality: 0.84,
       });
-      setField('portraitUrl', processed.dataUrl);
+      setField('portraitUrl', uploaded.url);
       showToast(
-        `Portrait processed (${processed.originalSizeKB} KB → ${processed.finalSizeKB} KB). Click Save Changes to publish.`,
-        'info'
+        uploaded.savedToDisk
+          ? `Portrait saved to ${uploaded.path} (${uploaded.originalSizeKB} KB → ${uploaded.finalSizeKB} KB). Click Save Changes to publish.`
+          : `API server offline; portrait stored inline (${uploaded.finalSizeKB} KB). Click Save Changes to publish.`,
+        uploaded.savedToDisk ? 'info' : 'error'
       );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Image upload failed.', 'error');
@@ -263,7 +267,7 @@ export const SiteContentTab: React.FC = () => {
                 Drag &amp; drop portrait image here, or choose a file
               </p>
               <p className="mt-1 text-xs text-ink-muted">
-                Auto-compressed to compact WebP/JPEG Data URL for localStorage safety
+                Auto-compressed and saved to public/images/profile/
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                 <label className="cursor-pointer rounded-xl bg-cyan-electric px-4 py-2 text-xs font-semibold text-midnight transition-colors hover:bg-cyan-electric/90">
@@ -289,12 +293,12 @@ export const SiteContentTab: React.FC = () => {
             </div>
 
             <div>
-              <label className="admin-label">Or Paste External Portrait URL</label>
+              <label className="admin-label">Or Paste Portrait URL / Path</label>
               <input
-                type="url"
+                type="text"
                 value={form.portraitUrl.startsWith('data:') ? '' : form.portraitUrl}
                 onChange={(e) => setField('portraitUrl', e.target.value)}
-                placeholder="https://..."
+                placeholder="https://... or /images/profile/..."
                 className="admin-input"
               />
             </div>

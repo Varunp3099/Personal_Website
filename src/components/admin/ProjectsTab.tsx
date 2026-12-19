@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { Project } from '../../types/portfolio';
-import { processImageFile, slugify } from '../../utils/image';
+import { slugify, uploadImageToFolder } from '../../utils/image';
 import { useToast } from '../shared/Toast';
 
 interface ProjectsTabProps {
@@ -111,15 +111,19 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ openNewModalSignal = 0
     if (!file) return;
     setUploadingImage(true);
     try {
-      const processed = await processImageFile(file, {
+      const uploaded = await uploadImageToFolder(file, {
+        category: 'projects',
+        name: form.slug.trim() || form.title.trim() || file.name,
         maxWidth: 1120,
         maxHeight: 680,
         quality: 0.82,
       });
-      setForm((prev) => ({ ...prev, imageUrl: processed.dataUrl }));
+      setForm((prev) => ({ ...prev, imageUrl: uploaded.url }));
       showToast(
-        `Project image compressed (${processed.originalSizeKB} KB → ${processed.finalSizeKB} KB).`,
-        'info'
+        uploaded.savedToDisk
+          ? `Project image saved to ${uploaded.path} (${uploaded.originalSizeKB} KB → ${uploaded.finalSizeKB} KB).`
+          : `API server offline; image stored inline (${uploaded.finalSizeKB} KB).`,
+        uploaded.savedToDisk ? 'info' : 'error'
       );
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to process image.', 'error');

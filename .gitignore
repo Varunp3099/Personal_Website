@@ -5,6 +5,7 @@ node_modules/
 
 # Build outputs
 dist/
+dist-admin/
 dist-ssr/
 build/
 coverage/
@@ -49,3 +50,9 @@ desktop.ini
 .cache/
 .vite/
 *.tmp
+
+# Python & Backend Data
+.venv/
+__pycache__/
+*.pyc
+server/data/

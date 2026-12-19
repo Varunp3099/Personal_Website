@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:admin": "vite --config vite.admin.config.ts",
-    "dev:api": "node server/index.mjs",
+    "dev:api": ".venv\\Scripts\\python.exe -m uvicorn server.main:app --host 0.0.0.0 --port 3001 --reload",
     "build": "tsc -b && vite build",
     "build:admin": "tsc -b && vite build --config vite.admin.config.ts",
     "lint": "tsc --noEmit",

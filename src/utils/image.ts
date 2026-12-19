@@ -1,9 +1,23 @@
+import { API_BASE_URL } from '../data/storage';
+
 /**
  * Compresses and converts a local image File to a base64 Data URL
- * suitable for safe localStorage persistence.
+ * suitable for safe localStorage persistence or server upload.
  */
 export interface ProcessedImageResult {
   dataUrl: string;
+  originalSizeKB: number;
+  finalSizeKB: number;
+  width: number;
+  height: number;
+}
+
+export type ImageUploadCategory = 'profile' | 'projects';
+
+export interface UploadedImageResult {
+  url: string;
+  path: string | null;
+  savedToDisk: boolean;
   originalSizeKB: number;
   finalSizeKB: number;
   width: number;
@@ -69,6 +83,62 @@ export function processImageFile(
     };
     reader.readAsDataURL(file);
   });
+}
+
+export async function uploadImageToFolder(
+  file: File,
+  options: {
+    category: ImageUploadCategory;
+    name?: string;
+    maxWidth?: number;
+    maxHeight?: number;
+    quality?: number;
+  }
+): Promise<UploadedImageResult> {
+  const { category, name, maxWidth, maxHeight, quality } = options;
+  const processed = await processImageFile(file, { maxWidth, maxHeight, quality });
+
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/upload-image`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category,
+        dataUrl: processed.dataUrl,
+        name: name || file.name,
+      }),
+    });
+
+    if (!res.ok) {
+      const errBody = (await res.json().catch(() => ({}))) as { detail?: string };
+      throw new Error(errBody.detail || `Image upload failed with status ${res.status}`);
+    }
+
+    const json = (await res.json()) as { url: string; path?: string };
+    return {
+      url: json.url,
+      path: json.path ?? null,
+      savedToDisk: true,
+      originalSizeKB: processed.originalSizeKB,
+      finalSizeKB: processed.finalSizeKB,
+      width: processed.width,
+      height: processed.height,
+    };
+  } catch (err) {
+    // If the API server is unreachable (offline mode), fall back to Data URL
+    if (err instanceof TypeError) {
+      return {
+        url: processed.dataUrl,
+        path: null,
+        savedToDisk: false,
+        originalSizeKB: processed.originalSizeKB,
+        finalSizeKB: processed.finalSizeKB,
+        width: processed.width,
+        height: processed.height,
+      };
+    }
+    throw err;
+  }
 }
 
 export function processResumeFile(file: File): Promise<{ dataUrl: string; fileName: string }> {
