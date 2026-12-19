@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Mail, ShieldCheck } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { normalizeExternalUrl } from '../../utils/links';
 
 export const Footer: React.FC = () => {
   const { data } = usePortfolio();
@@ -60,10 +61,11 @@ export const Footer: React.FC = () => {
           <div className="flex items-center gap-3">
             {siteContent.githubUrl && (
               <a
-                href={siteContent.githubUrl}
+                href={normalizeExternalUrl(siteContent.githubUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub"
+                title={normalizeExternalUrl(siteContent.githubUrl)}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle text-ink-secondary transition-colors hover:border-cyan-electric/60 hover:text-cyan-electric"
               >
                 <Github className="h-4 w-4" />
@@ -71,10 +73,11 @@ export const Footer: React.FC = () => {
             )}
             {siteContent.linkedinUrl && (
               <a
-                href={siteContent.linkedinUrl}
+                href={normalizeExternalUrl(siteContent.linkedinUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
+                title={normalizeExternalUrl(siteContent.linkedinUrl)}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle text-ink-secondary transition-colors hover:border-violet-neural/60 hover:text-violet-neural"
               >
                 <Linkedin className="h-4 w-4" />
@@ -82,8 +85,9 @@ export const Footer: React.FC = () => {
             )}
             {siteContent.email && (
               <a
-                href={`mailto:${siteContent.email}`}
+                href={`mailto:${siteContent.email.trim()}`}
                 aria-label="Email"
+                title={siteContent.email.trim()}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle text-ink-secondary transition-colors hover:border-cyan-electric/60 hover:text-cyan-electric"
               >
                 <Mail className="h-4 w-4" />

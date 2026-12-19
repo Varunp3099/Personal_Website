@@ -1,14 +1,77 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDownRight, Download, MapPin, Terminal, Upload } from 'lucide-react';
+import {
+  ArrowDownRight,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+  Terminal,
+  Upload,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { copyToClipboard, normalizeExternalUrl } from '../../utils/links';
+import { useToast } from '../shared/Toast';
 import { NeuralCanvas } from './NeuralCanvas';
 
 export const HeroSection: React.FC = () => {
   const { data } = usePortfolio();
   const { siteContent } = data;
+  const { showToast } = useToast();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const handleCopyLink = async (key: string, value: string, label: string) => {
+    const ok = await copyToClipboard(value);
+    if (ok) {
+      setCopiedKey(key);
+      showToast(`${label} copied to clipboard.`, 'info');
+      window.setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 2200);
+    } else {
+      showToast(`Could not copy ${label.toLowerCase()} automatically.`, 'error');
+    }
+  };
+
+  const socialItems = [
+    siteContent.githubUrl
+      ? {
+          key: 'github',
+          label: 'GitHub',
+          href: normalizeExternalUrl(siteContent.githubUrl),
+          copyValue: normalizeExternalUrl(siteContent.githubUrl),
+          external: true,
+          icon: Github,
+        }
+      : null,
+    siteContent.linkedinUrl
+      ? {
+          key: 'linkedin',
+          label: 'LinkedIn',
+          href: normalizeExternalUrl(siteContent.linkedinUrl),
+          copyValue: normalizeExternalUrl(siteContent.linkedinUrl),
+          external: true,
+          icon: Linkedin,
+        }
+      : null,
+    siteContent.email
+      ? {
+          key: 'email',
+          label: siteContent.email.trim(),
+          copyLabel: 'Email',
+          href: `mailto:${siteContent.email.trim()}`,
+          copyValue: siteContent.email.trim(),
+          external: false,
+          icon: Mail,
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   const handlePortraitMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -110,6 +173,55 @@ export const HeroSection: React.FC = () => {
                 </a>
               )}
             </motion.div>
+
+            {/* Visible Social & Contact Pills (Redirect + Copy) */}
+            {socialItems.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.28 }}
+                className="mt-6 flex flex-wrap items-center gap-2.5"
+              >
+                {socialItems.map((item) => {
+                  const Icon = item.icon;
+                  const isCopied = copiedKey === item.key;
+                  const toastLabel = 'copyLabel' in item && item.copyLabel ? item.copyLabel : item.label;
+                  return (
+                    <div
+                      key={item.key}
+                      className="inline-flex items-center overflow-hidden rounded-xl border border-line-subtle bg-elevated/75 backdrop-blur-sm transition-colors hover:border-cyan-electric/50"
+                    >
+                      <a
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                        className="inline-flex items-center gap-2 px-3.5 py-2 font-mono text-xs text-ink-primary transition-colors hover:text-cyan-electric"
+                        title={`Open ${toastLabel}`}
+                      >
+                        <Icon className="h-3.5 w-3.5 text-cyan-electric" />
+                        <span>{item.label}</span>
+                        {item.external && (
+                          <ExternalLink className="h-3 w-3 text-ink-muted" />
+                        )}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(item.key, item.copyValue, toastLabel)}
+                        className="flex items-center justify-center border-l border-line-subtle px-2.5 py-2 text-ink-secondary transition-colors hover:bg-deep hover:text-cyan-electric"
+                        aria-label={`Copy ${toastLabel}`}
+                        title={`Copy ${toastLabel}`}
+                      >
+                        {isCopied ? (
+                          <Check className="h-3.5 w-3.5 text-lime-signal" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            )}
 
             {/* Technical Identity Tags */}
             <motion.div

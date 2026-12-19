@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   Check,
   Copy,
+  ExternalLink,
   Github,
   Linkedin,
   Mail,
@@ -10,6 +11,7 @@ import {
   Send,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { copyToClipboard, formatDisplayUrl, normalizeExternalUrl } from '../../utils/links';
 import { useToast } from '../shared/Toast';
 
 const STRICT_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -39,7 +41,7 @@ export const ContactSection: React.FC = () => {
     message: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const validate = (form: FormValues): FormErrors => {
     const next: FormErrors = {};
@@ -79,16 +81,60 @@ export const ContactSection: React.FC = () => {
     showToast('Message sent! It is now visible inside the Admin Panel Inbox.', 'success');
   };
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(siteContent.email);
-      setCopied(true);
-      showToast('Email copied to clipboard.', 'info');
-      window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      showToast('Could not copy email automatically.', 'error');
+  const handleCopyValue = async (key: string, value: string, label: string) => {
+    const ok = await copyToClipboard(value);
+    if (ok) {
+      setCopiedKey(key);
+      showToast(`${label} copied to clipboard.`, 'info');
+      window.setTimeout(() => {
+        setCopiedKey((current) => (current === key ? null : current));
+      }, 2200);
+    } else {
+      showToast(`Could not copy ${label.toLowerCase()} automatically.`, 'error');
     }
   };
+
+  const contactChannels = [
+    siteContent.email
+      ? {
+          key: 'email',
+          label: 'Email',
+          displayValue: siteContent.email.trim(),
+          href: `mailto:${siteContent.email.trim()}`,
+          copyValue: siteContent.email.trim(),
+          external: false,
+          icon: Mail,
+          accentClass: 'border-cyan-electric/30 bg-cyan-electric/10 text-cyan-electric',
+          hoverClass: 'hover:text-cyan-electric',
+        }
+      : null,
+    siteContent.githubUrl
+      ? {
+          key: 'github',
+          label: 'GitHub',
+          displayValue: formatDisplayUrl(siteContent.githubUrl),
+          href: normalizeExternalUrl(siteContent.githubUrl),
+          copyValue: normalizeExternalUrl(siteContent.githubUrl),
+          external: true,
+          icon: Github,
+          accentClass: 'border-cyan-electric/30 bg-cyan-electric/10 text-cyan-electric',
+          hoverClass: 'hover:text-cyan-electric',
+        }
+      : null,
+    siteContent.linkedinUrl
+      ? {
+          key: 'linkedin',
+          label: 'LinkedIn',
+          displayValue: formatDisplayUrl(siteContent.linkedinUrl),
+          href: normalizeExternalUrl(siteContent.linkedinUrl),
+          copyValue: normalizeExternalUrl(siteContent.linkedinUrl),
+          external: true,
+          icon: Linkedin,
+          accentClass: 'border-violet-neural/30 bg-violet-neural/10 text-violet-neural',
+          hoverClass: 'hover:text-violet-neural',
+        }
+      : null,
+  ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
     <section id="contact" className="relative border-t border-line-subtle/60 bg-midnight py-24 lg:py-28">
@@ -112,35 +158,66 @@ export const ContactSection: React.FC = () => {
               {siteContent.contactSubtext}
             </p>
 
-            <div className="mt-8 space-y-4">
-              {/* Email Card with Copy Button */}
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-line-subtle bg-elevated/75 p-4">
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-electric/30 bg-cyan-electric/10 text-cyan-electric">
-                    <Mail className="h-[18px] w-[18px]" />
+            <div className="mt-8 space-y-3.5">
+              {/* Email, GitHub, and LinkedIn Cards with Copy + Redirect */}
+              {contactChannels.map((channel) => {
+                const Icon = channel.icon;
+                const isCopied = copiedKey === channel.key;
+                return (
+                  <div
+                    key={channel.key}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-line-subtle bg-elevated/75 p-4 transition-colors hover:border-line-bright"
+                  >
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <div
+                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${channel.accentClass}`}
+                      >
+                        <Icon className="h-[18px] w-[18px]" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                          {channel.label}
+                        </p>
+                        <a
+                          href={channel.href}
+                          target={channel.external ? '_blank' : undefined}
+                          rel={channel.external ? 'noopener noreferrer' : undefined}
+                          className={`block truncate text-sm font-medium text-ink-primary transition-colors ${channel.hoverClass}`}
+                        >
+                          {channel.displayValue}
+                        </a>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyValue(channel.key, channel.copyValue, channel.label)
+                        }
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle bg-deep text-ink-secondary transition-colors hover:border-cyan-electric/60 hover:text-cyan-electric"
+                        aria-label={`Copy ${channel.label}`}
+                        title={`Copy ${channel.label}`}
+                      >
+                        {isCopied ? (
+                          <Check className="h-4 w-4 text-lime-signal" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </button>
+                      <a
+                        href={channel.href}
+                        target={channel.external ? '_blank' : undefined}
+                        rel={channel.external ? 'noopener noreferrer' : undefined}
+                        className="flex h-9 w-9 items-center justify-center rounded-lg border border-line-subtle bg-deep text-ink-secondary transition-colors hover:border-violet-neural/60 hover:text-violet-neural"
+                        aria-label={`Open ${channel.label}`}
+                        title={`Open ${channel.label}`}
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                      Email
-                    </p>
-                    <a
-                      href={`mailto:${siteContent.email}`}
-                      className="block truncate text-sm font-medium text-ink-primary transition-colors hover:text-cyan-electric"
-                    >
-                      {siteContent.email}
-                    </a>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-subtle bg-deep text-ink-secondary transition-colors hover:border-cyan-electric/60 hover:text-cyan-electric"
-                  aria-label="Copy email address"
-                  title="Copy email"
-                >
-                  {copied ? <Check className="h-4 w-4 text-lime-signal" /> : <Copy className="h-4 w-4" />}
-                </button>
-              </div>
+                );
+              })}
 
               {/* Location Card */}
               <div className="flex items-center gap-3.5 rounded-2xl border border-line-subtle bg-elevated/75 p-4">
@@ -153,32 +230,6 @@ export const ContactSection: React.FC = () => {
                   </p>
                   <p className="text-sm font-medium text-ink-primary">{siteContent.location}</p>
                 </div>
-              </div>
-
-              {/* Social Links */}
-              <div className="flex flex-wrap gap-3 pt-2">
-                {siteContent.githubUrl && (
-                  <a
-                    href={siteContent.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-line-subtle bg-elevated/75 px-4 py-2.5 font-mono text-xs text-ink-primary transition-colors hover:border-cyan-electric/60 hover:text-cyan-electric"
-                  >
-                    <Github className="h-4 w-4" />
-                    GitHub
-                  </a>
-                )}
-                {siteContent.linkedinUrl && (
-                  <a
-                    href={siteContent.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-line-subtle bg-elevated/75 px-4 py-2.5 font-mono text-xs text-ink-primary transition-colors hover:border-violet-neural/60 hover:text-violet-neural"
-                  >
-                    <Linkedin className="h-4 w-4" />
-                    LinkedIn
-                  </a>
-                )}
               </div>
             </div>
           </motion.div>
