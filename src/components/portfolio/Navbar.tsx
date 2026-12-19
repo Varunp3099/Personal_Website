@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ShieldCheck, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 
 const NAV_LINKS = [
@@ -14,7 +13,7 @@ const NAV_LINKS = [
 ];
 
 export const Navbar: React.FC = () => {
-  const { data, unreadCount } = usePortfolio();
+  const { data } = usePortfolio();
   const { siteContent } = data;
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -80,20 +79,6 @@ export const Navbar: React.FC = () => {
 
         {/* Actions */}
         <div className="flex items-center gap-2.5">
-          <Link
-            to="/admin"
-            className="relative inline-flex items-center gap-1.5 rounded-lg border border-line-subtle bg-elevated/50 px-3 py-2 font-mono text-xs text-ink-secondary transition-all hover:border-violet-neural/60 hover:text-ink-primary"
-            title="Open Admin CMS"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 text-violet-neural" />
-            <span className="hidden sm:inline">Admin</span>
-            {unreadCount > 0 && (
-              <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-lime-signal px-1 font-mono text-[10px] font-bold text-midnight">
-                {unreadCount}
-              </span>
-            )}
-          </Link>
-
           <a
             href="#contact"
             className="hidden items-center rounded-lg bg-cyan-electric px-4 py-2 text-sm font-semibold text-midnight transition-all hover:bg-cyan-electric/90 hover:shadow-glow-cyan sm:inline-flex"
@@ -142,19 +127,6 @@ export const Navbar: React.FC = () => {
                 >
                   {siteContent.navCtaLabel}
                 </a>
-                <Link
-                  to="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-line-subtle bg-elevated px-4 py-3 font-mono text-xs text-ink-secondary"
-                >
-                  <ShieldCheck className="h-4 w-4 text-violet-neural" />
-                  Admin CMS Panel
-                  {unreadCount > 0 && (
-                    <span className="rounded-full bg-lime-signal px-1.5 py-0.5 text-[10px] font-bold text-midnight">
-                      {unreadCount}
-                    </span>
-                  )}
-                </Link>
               </div>
             </div>
           </motion.div>

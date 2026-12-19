@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <radialGradient id="sqlGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#48D6E8" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#8B7CFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#080D1B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#263650" stroke-width="0.7" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="#0A1224"/>
+  <rect width="800" height="450" fill="url(#grid2)"/>
+  <rect width="800" height="450" fill="url(#sqlGlow)"/>
+
+  <!-- Flow Backbone -->
+  <line x1="120" y1="225" x2="680" y2="225" stroke="#263650" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <!-- Stage 1: NL Prompt -->
+  <g transform="translate(52, 165)">
+    <rect width="128" height="120" rx="14" fill="#101A2D" stroke="#48D6E8" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="16" y="28" fill="#48D6E8" font-family="JetBrains Mono, monospace" font-size="10">INPUT</text>
+    <rect x="16" y="46" width="96" height="8" rx="4" fill="#48D6E8" fill-opacity="0.6"/>
+    <rect x="16" y="64" width="76" height="8" rx="4" fill="#263650"/>
+    <rect x="16" y="82" width="88" height="8" rx="4" fill="#263650"/>
+  </g>
+
+  <!-- Guardrail Shield 1 -->
+  <g transform="translate(216, 136)">
+    <path d="M40 0 L80 18 L80 62 C80 98 58 122 40 132 C22 122 0 98 0 62 L0 18 Z" fill="#15223A" fill-opacity="0.92" stroke="#48D6E8" stroke-width="1.8"/>
+    <path d="M40 18 L64 29 L64 60 C64 84 49 102 40 109 C31 102 16 84 16 60 L16 29 Z" fill="#48D6E8" fill-opacity="0.1"/>
+    <path d="M29 63 L37 71 L53 53" stroke="#B7F36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="156" text-anchor="middle" fill="#A8B4C8" font-family="JetBrains Mono, monospace" font-size="9.5">INPUT GUARD</text>
+  </g>
+
+  <!-- Core Schema / SQL Node -->
+  <g transform="translate(332, 128)">
+    <rect width="144" height="194" rx="16" fill="#15223A" stroke="#8B7CFF" stroke-width="1.6"/>
+    <text x="72" y="28" text-anchor="middle" fill="#8B7CFF" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">SQLCHAIN</text>
+
+    <!-- Database Cylinder -->
+    <ellipse cx="72" cy="70" rx="38" ry="12" fill="#48D6E8" fill-opacity="0.22" stroke="#48D6E8" stroke-width="1.5"/>
+    <path d="M34 70 V106 C34 113 51 118 72 118 C93 118 110 113 110 106 V70" fill="#101A2D" stroke="#48D6E8" stroke-width="1.5"/>
+    <path d="M34 88 C34 95 51 100 72 100 C93 100 110 95 110 88" stroke="#48D6E8" stroke-opacity="0.6" stroke-width="1.2"/>
+
+    <rect x="20" y="138" width="104" height="18" rx="4" fill="#8B7CFF" fill-opacity="0.18"/>
+    <text x="72" y="151" text-anchor="middle" fill="#F4F7FB" font-family="JetBrains Mono, monospace" font-size="9">PYDANTIC SCHEMA</text>
+    <text x="72" y="176" text-anchor="middle" fill="#6E7F9B" font-family="JetBrains Mono, monospace" font-size="9">READ-ONLY SQL</text>
+  </g>
+
+  <!-- Guardrail Shield 2 -->
+  <g transform="translate(512, 136)">
+    <path d="M40 0 L80 18 L80 62 C80 98 58 122 40 132 C22 122 0 98 0 62 L0 18 Z" fill="#15223A" fill-opacity="0.92" stroke="#8B7CFF" stroke-width="1.8"/>
+    <path d="M40 18 L64 29 L64 60 C64 84 49 102 40 109 C31 102 16 84 16 60 L16 29 Z" fill="#8B7CFF" fill-opacity="0.12"/>
+    <path d="M29 63 L37 71 L53 53" stroke="#48D6E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="40" y="156" text-anchor="middle" fill="#A8B4C8" font-family="JetBrains Mono, monospace" font-size="9.5">OUTPUT GUARD</text>
+  </g>
+
+  <!-- Stage 3: Grounded Result -->
+  <g transform="translate(624, 165)">
+    <rect width="124" height="120" rx="14" fill="#101A2D" stroke="#B7F36B" stroke-opacity="0.5" stroke-width="1.5"/>
+    <text x="16" y="28" fill="#B7F36B" font-family="JetBrains Mono, monospace" font-size="10">VERIFIED</text>
+    <rect x="16" y="48" width="92" height="16" rx="4" fill="#B7F36B" fill-opacity="0.16"/>
+    <rect x="16" y="72" width="44" height="16" rx="4" fill="#192946"/>
+    <rect x="66" y="72" width="42" height="16" rx="4" fill="#192946"/>
+  </g>
+
+  <!-- Active Glowing Pulses -->
+  <circle cx="198" cy="225" r="4" fill="#48D6E8"/>
+  <circle cx="314" cy="225" r="4" fill="#8B7CFF"/>
+  <circle cx="494" cy="225" r="4" fill="#8B7CFF"/>
+  <circle cx="608" cy="225" r="4" fill="#B7F36B"/>
+</svg>

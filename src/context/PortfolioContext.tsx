@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import {
   ApproachStage,
   ContactMessage,
@@ -79,9 +87,78 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [storageUsageKB, setStorageUsageKB] = useState<number>(() =>
     getStorageUsageKB(PORTFOLIO_STORAGE_KEY)
   );
+  const lastUpdatedRef = useRef<string>(data.lastUpdated);
+  const isSavingRef = useRef<boolean>(false);
 
-  // Sync changes across open browser tabs (e.g., /admin open alongside /)
   useEffect(() => {
+    lastUpdatedRef.current = data.lastUpdated;
+  }, [data.lastUpdated]);
+
+  const syncToApi = useCallback((payload: PortfolioData) => {
+    isSavingRef.current = true;
+    void portfolioStorage
+      .saveToApi(payload)
+      .then((serverData) => {
+        if (serverData) {
+          lastUpdatedRef.current = serverData.lastUpdated;
+          portfolioStorage.save(serverData);
+          setData(serverData);
+        }
+        setStorageError(null);
+      })
+      .catch(() => {
+        setStorageError(
+          'Could not reach the shared Portfolio API server. Changes are saved locally in this browser only.'
+        );
+      })
+      .finally(() => {
+        isSavingRef.current = false;
+      });
+  }, []);
+
+  // Initial load & live cross-host polling from the shared API server
+  useEffect(() => {
+    let cancelled = false;
+
+    const pullFromApi = async (seedIfMissing: boolean) => {
+      if (isSavingRef.current) return;
+      try {
+        const result = await portfolioStorage.loadFromApi(SEED_PORTFOLIO_DATA);
+        if (cancelled || isSavingRef.current) return;
+
+        if (!result.exists) {
+          if (seedIfMissing) {
+            const initial = portfolioStorage.load(SEED_PORTFOLIO_DATA);
+            syncToApi(initial);
+          }
+          return;
+        }
+
+        if (result.data && result.data.lastUpdated !== lastUpdatedRef.current) {
+          lastUpdatedRef.current = result.data.lastUpdated;
+          portfolioStorage.save(result.data);
+          setData(result.data);
+          setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
+          setStorageError(null);
+        }
+      } catch {
+        // Offline or API not started yet — keep using local cache silently on read
+      }
+    };
+
+    void pullFromApi(true);
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void pullFromApi(false);
+      }
+    }, 4000);
+
+    const handleFocus = () => {
+      void pullFromApi(false);
+    };
+    window.addEventListener('focus', handleFocus);
+
     const handleStorage = (event: StorageEvent) => {
       if (event.key === PORTFOLIO_STORAGE_KEY && event.newValue) {
         try {
@@ -94,28 +171,39 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
     };
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
-  }, []);
 
-  const persist = useCallback((updater: (prev: PortfolioData) => PortfolioData): SaveResult => {
-    let result: SaveResult = { ok: true };
-    setData((prev) => {
-      const next: PortfolioData = {
-        ...updater(prev),
-        lastUpdated: new Date().toISOString(),
-      };
-      const saved = portfolioStorage.save(next);
-      result = saved;
-      if (!saved.ok) {
-        setStorageError(saved.error ?? 'Storage save failed.');
-        return prev;
-      }
-      setStorageError(null);
-      setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
-      return next;
-    });
-    return result;
-  }, []);
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [syncToApi]);
+
+  const persist = useCallback(
+    (updater: (prev: PortfolioData) => PortfolioData): SaveResult => {
+      let result: SaveResult = { ok: true };
+      setData((prev) => {
+        const next: PortfolioData = {
+          ...updater(prev),
+          lastUpdated: new Date().toISOString(),
+        };
+        const saved = portfolioStorage.save(next);
+        result = saved;
+        if (!saved.ok) {
+          setStorageError(saved.error ?? 'Storage save failed.');
+          return prev;
+        }
+        lastUpdatedRef.current = next.lastUpdated;
+        setStorageError(null);
+        setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
+        syncToApi(next);
+        return next;
+      });
+      return result;
+    },
+    [syncToApi]
+  );
 
   const clearStorageError = useCallback(() => setStorageError(null), []);
 
@@ -311,12 +399,36 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         timestamp: new Date().toISOString(),
         isRead: false,
       };
-      return persist((prev) => ({
-        ...prev,
-        messages: [newMsg, ...prev.messages],
-      }));
+      let result: SaveResult = { ok: true };
+      setData((prev) => {
+        const next: PortfolioData = {
+          ...prev,
+          messages: [newMsg, ...prev.messages],
+          lastUpdated: new Date().toISOString(),
+        };
+        const saved = portfolioStorage.save(next);
+        result = saved;
+        if (!saved.ok) {
+          setStorageError(saved.error ?? 'Storage save failed.');
+          return prev;
+        }
+        lastUpdatedRef.current = next.lastUpdated;
+        setStorageError(null);
+        setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
+        void portfolioStorage.postMessageToApi(newMsg, prev).then((serverData) => {
+          if (serverData) {
+            lastUpdatedRef.current = serverData.lastUpdated;
+            portfolioStorage.save(serverData);
+            setData(serverData);
+          }
+        }).catch(() => {
+          // Local copy preserved if API is offline
+        });
+        return next;
+      });
+      return result;
     },
-    [persist]
+    []
   );
 
   const toggleMessageRead = useCallback(
@@ -364,9 +476,11 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         const parsed = portfolioStorage.validateAndParseJson(raw, SEED_PORTFOLIO_DATA);
         const saved = portfolioStorage.save(parsed);
         if (!saved.ok) return saved;
+        lastUpdatedRef.current = parsed.lastUpdated;
         setData(parsed);
         setStorageError(null);
         setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
+        syncToApi(parsed);
         return { ok: true };
       } catch (err) {
         return {
@@ -375,7 +489,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         };
       }
     },
-    []
+    [syncToApi]
   );
 
   const resetToDefaults = useCallback(() => {
@@ -385,10 +499,12 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       lastUpdated: new Date().toISOString(),
     };
     portfolioStorage.save(fresh);
+    lastUpdatedRef.current = fresh.lastUpdated;
     setData(fresh);
     setStorageError(null);
     setStorageUsageKB(getStorageUsageKB(PORTFOLIO_STORAGE_KEY));
-  }, []);
+    syncToApi(fresh);
+  }, [syncToApi]);
 
   const unreadCount = useMemo(
     () => data.messages.filter((m) => !m.isRead).length,

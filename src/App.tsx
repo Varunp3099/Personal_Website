@@ -4,7 +4,6 @@ import { MotionConfig } from 'framer-motion';
 import { PortfolioProvider } from './context/PortfolioContext';
 import { ToastProvider } from './components/shared/Toast';
 import { PortfolioPage } from './pages/PortfolioPage';
-import { AdminPage } from './pages/AdminPage';
 
 export const App: React.FC = () => {
   return (
@@ -14,8 +13,6 @@ export const App: React.FC = () => {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<PortfolioPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-              <Route path="/admin/*" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>

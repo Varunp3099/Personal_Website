@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
-  ArrowLeft,
+  ExternalLink,
   FileEdit,
   FolderKanban,
   LayoutDashboard,
@@ -16,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { PUBLIC_SITE_URL } from '../data/storage';
 import { AdminPinGate } from '../components/admin/AdminPinGate';
 import { AdminTabId, OverviewTab } from '../components/admin/OverviewTab';
 import { SiteContentTab } from '../components/admin/SiteContentTab';
@@ -142,13 +142,15 @@ export const AdminPage: React.FC = () => {
 
       {/* Bottom Actions */}
       <div className="space-y-2 border-t border-line-subtle p-4">
-        <Link
-          to="/"
+        <a
+          href={PUBLIC_SITE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-elevated px-4 py-2.5 text-xs font-semibold text-ink-primary transition-colors hover:border-cyan-electric hover:bg-surface"
         >
-          <ArrowLeft className="h-3.5 w-3.5 text-cyan-electric" />
-          Back to Live Site
-        </Link>
+          <ExternalLink className="h-3.5 w-3.5 text-cyan-electric" />
+          Open Live Site
+        </a>
         <button
           type="button"
           onClick={handleLock}
@@ -207,7 +209,7 @@ export const AdminPage: React.FC = () => {
             </button>
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-cyan-electric">
-                Admin CMS · /admin
+                Admin CMS · Standalone Host
               </p>
               <p className="text-xs text-ink-muted">
                 Last saved:{' '}
@@ -229,13 +231,15 @@ export const AdminPage: React.FC = () => {
                 {unreadCount} Unread
               </button>
             )}
-            <Link
-              to="/"
+            <a
+              href={PUBLIC_SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl border border-line-bright bg-elevated px-3.5 py-2 text-xs font-semibold text-ink-primary transition-colors hover:border-cyan-electric hover:text-cyan-electric"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Live Site
-            </Link>
+              <ExternalLink className="h-3.5 w-3.5" />
+              Open Live Site
+            </a>
           </div>
         </header>
 

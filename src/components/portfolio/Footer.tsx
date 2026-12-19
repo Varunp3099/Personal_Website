@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { Github, Linkedin, Mail, ShieldCheck } from 'lucide-react';
+import { Github, Linkedin, Mail } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { normalizeExternalUrl } from '../../utils/links';
 
@@ -43,13 +42,6 @@ export const Footer: React.FC = () => {
             <a href="#contact" className="transition-colors hover:text-cyan-electric">
               Contact
             </a>
-            <Link
-              to="/admin"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-violet-neural transition-colors hover:text-ink-primary"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Admin
-            </Link>
           </div>
         </div>
 

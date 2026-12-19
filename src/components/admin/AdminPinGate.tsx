@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
+import { PUBLIC_SITE_URL } from '../../data/storage';
 
 interface AdminPinGateProps {
   onUnlock: () => void;
@@ -41,13 +41,15 @@ export const AdminPinGate: React.FC<AdminPinGateProps> = ({ onUnlock }) => {
           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-violet-neural/40 bg-violet-neural/15 text-violet-neural">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <Link
-            to="/"
+          <a
+            href={PUBLIC_SITE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-line-subtle bg-deep px-3 py-2 font-mono text-xs text-ink-secondary transition-colors hover:border-cyan-electric/60 hover:text-ink-primary"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" />
             Live Site
-          </Link>
+          </a>
         </div>
 
         <h1 className="mt-6 font-heading text-2xl font-bold text-ink-primary">
